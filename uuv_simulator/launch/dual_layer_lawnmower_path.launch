@@ -1,0 +1,25 @@
+<launch>
+  <!-- 双层割草机扫描测试 - 路径跟踪版本 -->
+  
+  <include file="$(find uuv_simulator)/launch/test.launch"/>
+  
+  <!-- 轨迹生成器 - 路径跟踪模式 -->
+  <node pkg="uuv_simulator" type="trajectory_generator" name="trajectory_generator" output="screen">
+    <rosparam file="$(find uuv_simulator)/config/trajectory_dual_lawnmower_path.yaml" command="load"/>
+  </node>
+  
+  <!-- 跟踪控制器 -->
+  <node pkg="uuv_simulator" type="tracking_controller" name="tracking_controller" output="screen">
+    <rosparam file="$(find uuv_simulator)/config/tracking_controller.yaml" command="load"/>
+  </node>
+  
+  <!-- 参考路径可视化 -->
+  <node pkg="uuv_simulator" type="reference_path_visualizer" name="reference_path_visualizer" output="screen"/>
+  
+  <!-- TF发布器 
+  <node pkg="uuv_simulator" type="tf_pub_server" name="tf_pub_server" output="screen"/>-->
+  
+  <!-- 启动RViz可视化 -->
+  <!--<node pkg="rviz" type="rviz" name="rviz" args="-d $(find uuv_simulator)/config/uuv_config.rviz"/> -->
+  
+</launch>

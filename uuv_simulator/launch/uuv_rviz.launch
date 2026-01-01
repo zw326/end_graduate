@@ -1,0 +1,7 @@
+<launch>
+
+  <node name="rviz" pkg="rviz" type="rviz" args="-d $(find uuv_simulator)/config/uuv_config.rviz" >
+    <param name="log_level" value="error"/> 
+  </node>
+
+</launch>

@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- 
+    声呐传感器宏 
+    参数：name-传感器名称, parent-父连杆, xyz-位置, rpy-姿态
+  -->
+  <xacro:macro name="sonar_sensor" params="name parent xyz rpy">
+    <!-- 声呐连杆 -->
+    <link name="${name}_link">
+      <visual>
+        <geometry>
+          <!-- <cylinder length="0.1" radius="0.05"/> -->
+          <mesh filename="/home/zw/ros_ws/src/uuv_simulator/models/uuv_sonar.obj"/>
+        </geometry>
+        <material name="sonar_material">
+          <color rgba="0.3 0.3 0.8 0.5"/>
+        </material>
+      </visual>
+    </link>
+    
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+    
+    <!-- Gazebo声呐传感器配置 -->
+    <gazebo reference="${name}_link">
+      <sensor type="ray" name="${name}_sensor">
+        <pose>0 0 0 0 0 0</pose>
+        <visualize>false</visualize> <!-- 不在Gazebo中可视化射线 -->
+        <update_rate>10</update_rate> <!-- 更新频率10Hz -->
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>80</samples>           <!-- 水平80条射线 -->
+              <resolution>1</resolution>
+              <min_angle>-0.5236</min_angle>  <!-- -30度 -->
+              <max_angle>0.5236</max_angle>   <!-- +30度 -->
+            </horizontal>
+            <vertical>
+              <samples>60</samples>           <!-- 垂直60条射线 -->
+              <resolution>1</resolution>
+              <min_angle>-0.7854</min_angle>  <!-- -45度（向下扫描海底） -->
+              <max_angle>0.2618</max_angle>   <!-- +15度 -->
+            </vertical>
+          </scan>
+          <range>
+            <min>1.0</min>    <!-- 最小探测距离1米 -->
+            <max>120.0</max>  <!-- 最大探测距离120米 -->
+            <resolution>0.1</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type> <!-- 高斯噪声 -->
+            <mean>0.0</mean>
+            <stddev>0.01</stddev> <!-- 标准差0.01米 -->
+          </noise>
+        </ray>
+        <!-- 声呐传感器插件：将激光数据转换为点云 -->
+        <plugin name="${name}_plugin" filename="libsonar_sensor.so">
+          <topic>${name}</topic> <!-- 发布点云的话题名为传感器名称 -->
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+</robot>

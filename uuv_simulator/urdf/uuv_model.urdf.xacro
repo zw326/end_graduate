@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="uuv">
+
+  <!-- 基础参数 -->
+  <xacro:property name="mass" value="1000" /> <!-- 质量 kg -->
+  <xacro:property name="length" value="4.0" /> <!-- 长度 m -->
+  <xacro:property name="radius" value="0.5" /> <!-- 半径 m -->
+  
+  <!-- 基础连杆 -->
+  <link name="body_link">
+    <visual>
+      <geometry>
+        <!-- <cylinder length="${length}" radius="${radius}"/> -->
+        <mesh filename="/home/zw/ros_ws/src/uuv_simulator/models/uuv_body.obj"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0.1 0.3 0.8 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder length="${length}" radius="${radius}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia ixx="1.0" ixy="0.0" ixz="0.0"
+               iyy="1.0" iyz="0.0"
+               izz="1.0"/>
+    </inertial>
+  </link>
+
+  <!-- 推进器宏 -->
+  <xacro:macro name="thruster" params="name xyz rpy">
+    <link name="${name}_thruster">
+      <visual>
+        <geometry>
+          <!-- <cylinder length="0.2" radius="0.05"/> -->
+          <mesh filename="/home/zw/ros_ws/src/uuv_simulator/models/uuv_thruster.obj"/>
+        </geometry>
+        <material name="red">
+          <color rgba="0.8 0.1 0.1 1.0"/>
+        </material>
+      </visual>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="body_link"/>
+      <child link="${name}_thruster"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+    <gazebo reference="${name}_thruster">
+      <plugin name="gazebo_ros_thruster" filename="libgazebo_ros_thruster.so">
+        <rosDebugLevel>Debug</rosDebugLevel>
+        <robotNamespace>/uuv</robotNamespace>
+        <thrusterName>${name}</thrusterName>
+        <topicName>thrusters/${name}/input</topicName>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- 添加推进器 -->
+  <!-- <xacro:thruster name="stern_port" xyz="-0.8 -0.15 0" rpy="0 0 0.3"/>
+  <xacro:thruster name="stern_starboard" xyz="-0.8 0.15 0" rpy="0 0 -0.3"/>
+  <xacro:thruster name="bow" xyz="0.8 0 0" rpy="0 0 0"/> -->
+
+  <xacro:thruster name="main" xyz="-1.45 0.025 0.04" rpy="0 0 0"/>
+
+  <!-- 包含声呐传感器 -->
+  <xacro:include filename="$(find uuv_simulator)/urdf/sensors/sonar.xacro"/>
+  <xacro:sonar_sensor 
+    name="front_sonar" 
+    parent="body_link" 
+    xyz="2.3 -0.01 0.01" 
+    rpy="0 0 0"/>
+
+  <!-- Gazebo插件 -->
+  <!-- 状态设置插件：接收Odometry消息设置模型位姿 -->
+  <gazebo>
+    <plugin name="uuv_state_plugin" filename="libuuv_state_plugin.so">
+      <odom_topic>/state</odom_topic>
+    </plugin>
+  </gazebo>
+  
+  <!-- 水下效果插件：设置水下光照和雾效 -->
+  <!-- <gazebo>
+    <plugin name="underwater_effects" filename="libunderwater_effects.so"/>
+  </gazebo> -->
+</robot>

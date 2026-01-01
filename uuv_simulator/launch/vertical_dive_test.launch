@@ -1,0 +1,18 @@
+<launch>
+  <!-- 斜向下潜测试 - 前进同时下潜，验证深度控制 -->
+  <include file="$(find uuv_simulator)/launch/test.launch"/>
+  
+  <!-- 启动轨迹生成器 -->
+  <node pkg="uuv_simulator" type="trajectory_generator" name="trajectory_generator" output="screen">
+    <rosparam file="$(find uuv_simulator)/config/trajectory_vertical_dive.yaml" command="load"/>
+  </node>
+  
+  <!-- 启动控制器（加载优化参数）-->
+  <node pkg="uuv_simulator" type="tracking_controller" name="tracking_controller" output="screen">
+    <rosparam file="$(find uuv_simulator)/config/tracking_controller.yaml" command="load"/>
+  </node>
+  
+  <!-- 启动路径可视化节点 -->
+  <node pkg="uuv_simulator" type="reference_path_visualizer" name="reference_path_visualizer" output="screen"/>
+  
+</launch>

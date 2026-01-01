@@ -1,0 +1,18 @@
+# 双层割草机扫描轨迹参数
+trajectory_type: "lawnmower_dual"
+
+# 起点位置（第一层的起点）
+start_x: 20.0
+start_y: 0.0
+
+# 轨迹参数
+line_length: 50.0      # 每条扫描线长度 (米)
+line_spacing: 30.0     # 扫描线间距 (米)
+lines_per_layer: 3     # 每层扫描线数量
+
+# 双层深度设置
+depth_layer1: 20.0     # 第一层深度 (米) - 浅层
+depth_layer2: 40.0     # 第二层深度 (米) - 深层(比第一层深5米)
+
+# 期望运动参数
+desired_speed: 1.5     # 期望速度 (m/s) - 降低速度让UUV能跟上

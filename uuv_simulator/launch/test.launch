@@ -1,0 +1,53 @@
+<launch>
+  <node pkg="uuv_simulator" type="params_pub_server" name="params_pub_server"/>
+
+  <node pkg="uuv_simulator" type="sonar_pub_server" name="sonar_pub_server"/>
+   
+  <node pkg="uuv_simulator" type="tf_pub_server" name="tf_pub_server"/>
+
+  <node pkg="uuv_simulator" type="uuv_simulator" name="uuv_simulator">
+    <rosparam file="$(find uuv_simulator)/config/uuv_simulator.yaml"/>
+  </node>
+
+  <param name="use_sim_time" value="true"/>
+  <!-- Gazebo参数 -->
+  <arg name="world" default="$(find uuv_simulator)/worlds/underwater.world"/>
+  <arg name="paused" default="false"/>
+  <arg name="use_sim_time" default="true"/>
+  <arg name="gui" default="true"/>
+  <arg name="headless" default="false"/>
+  <arg name="debug" default="false"/>
+  
+  <!-- 启动Gazebo -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world)"/>
+    <arg name="paused" value="$(arg paused)"/>
+    <arg name="use_sim_time" value="$(arg use_sim_time)"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="headless" value="$(arg headless)"/>
+    <arg name="debug" value="$(arg debug)"/>
+  </include>
+  
+  <!-- 加载UUV模型 -->
+  <param name="robot_description" command="$(find xacro)/xacro '$(find uuv_simulator)/urdf/uuv_model.xacro' use_gazebo_interface:=true" />
+  
+  <!-- 在Gazebo中生成UUV模型 -->
+  <!-- 初始位置从 config/uuv_simulator.yaml 读取 -->
+  <node name="spawn_uuv" pkg="gazebo_ros" type="spawn_model" respawn="false"
+        args="-urdf -param robot_description -model uuv"/>
+    
+  <!-- 关节以及机器人状态发布节点 -->
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher">
+    <param name="use_sim_time" value="true"/>
+    <param name="publish_frequency" value="5.0"/>
+  </node>
+  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
+    <param name="use_gui" value="false"/>
+    <param name="use_sim_time" value="true"/>
+    <rosparam param="source_list">[/gazebo/joint_states]</rosparam>
+  </node>
+
+  
+  <!--<include file="$(find gpu_mppi_server)/launch/gpu_mppi_server.launch"/>-->
+  
+</launch>

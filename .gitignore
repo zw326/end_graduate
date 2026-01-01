@@ -1,0 +1,35 @@
+# ROS
+build/
+devel/
+logs/
+install/
+.catkin_workspace
+*.pyc
+*.pyo
+
+# Gazebo
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Build artifacts
+*.o
+*.so
+*.a
+CMakeFiles/
+cmake_install.cmake
+Makefile
+CTestTestfile.cmake
+
+# Temporary files
+*.txt
+!CMakeLists.txt
+
+# OS
+.DS_Store
+Thumbs.db
